@@ -1,113 +1,69 @@
-# Gesture Arcade — Retro CRT Hand-Controlled Web Game Hub
+# 🕹️ R-Cade Vision
 
-A 100% client-side, **2000s retro dark-wood & dual-CRT arcade console** in the browser where both the **website interface** and **playable games** can be controlled hands-free with your webcam — powered by **MediaPipe HandLandmarker** + **2-level Lucas-Kanade optical flow** tracking.
+> **No controller. No mouse required. Just your hand, a webcam, and a 2000s dark-wood CRT arcade cabinet — running 100% in your browser.**
 
-Currently featuring **Silly Knight** (60Hz endless pixel runner with `+2 pts` over flying spooks) and **Space Shoota** (60Hz 1200×720 meteor shooter steered with just your index finger & bend/self-click laser fire), built on a modular game-shelf architecture ready for future gesture-controlled arcade games.
-
----
-
-## Highlights
-
-- **100% Hands-Free Website & Gameplay:** Steer a floating cyan **Air Cursor** with your index finger, pinch or dwell to launch a game case off the shelf, and use per-game hand gestures once inside the CRT TV. Full keyboard & mouse support is always available alongside webcam controls.
-- **Fast Hybrid Computer Vision Pipeline:** Runs MediaPipe `HandLandmarker` (`224×224` letterbox) once every 10 frames (`DETECT`) and tracks all 21 hand landmarks between frames with **2-level pyramidal Lucas-Kanade optical flow** (`TRACK`), with instant `RECOVER` whenever fewer than 16 landmarks survive.
-- **2000s Retro Hardware UI:**
-  - Unified black/dark-grey wood console housing & trim strips
-  - Physical **3D game cases** on the shelf that tilt downward out of the rack on hover or hand-hover
-  - Persistent **3D amp-sim volume fader** paired with an authentic **`888` 7-segment Radio LCD** (`%`)
-  - **Dual blended CRT TVs** — main gameplay CRT + persistent live webcam & 21-point skeleton monitor with a live 7-segment FPS / `GAME MODE` LCD
-  - **3D illuminated red lamp button** (`CAMERA LIVE · STOP`), 3D cyan Air Cursor pilot lamp, etched TV chassis legends, and taped/pinned handwritten ripped-paper control notes
-- **Zero Backend, Zero Build Step:** Pure ES modules + HTML5 Canvas + Web Audio/Media APIs. All webcam inference runs locally in your browser; no video ever leaves your device.
+**R-Cade Vision** turns your webcam into a full-cabinet arcade controller. Point your index finger to steer a retro pixel **Air Cursor** across physical 3D game cases on the shelf, tilt a case out of the rack to launch it inside a glowing CRT television, and play every game completely hands-free — powered by **MediaPipe HandLandmarker** and **2-level Lucas-Kanade optical flow**.
 
 ---
 
-## Controls
+## ✨ What Makes It Cool
 
-### Global Website Hand Navigation (Game Library)
+- **🖥️ A Living 2000s CRT Arcade Console:** Built like a real dark-wood & dual-CRT bedroom setup — featuring physical 3D game cases that tilt downward on hover, a draggable 3D amp-sim volume fader, vintage `888` 7-segment Radio LCD readouts, an illuminated red `CAMERA LIVE · STOP` switch, etched TV legends, a retro pixel cursor/pointer, and handwritten ripped-paper control notes pinned to an arcade-carpet board.
+- **🖐️ Whole-Site Hands-Free Navigation:** The webcam stays live in the persistent CRT Camera Dock across the entire site with zero camera restarts. Steer the Air Cursor with your index finger, pinch or hover to launch games, and hold **W-shaped fingers** to jump back to the title screen or game shelf.
+- **⚡ Real-Time Hybrid Computer Vision:** Runs neural hand detection once every 10 frames and tracks all 21 landmarks in between with pure-JavaScript **2-level pyramidal Lucas-Kanade optical flow** — fast enough for twitch reflexes, with automatic instant `RECOVER` if tracking ever slips.
+- **🔒 100% Local & Private:** Zero backend, zero build tools, zero video uploaded anywhere. Every frame of computer vision runs locally on your own machine (and full keyboard + mouse support is always ready as backup).
+
+---
+
+## 🎮 Now Playing on the Shelf
+
+### ⚔️ Silly Knight
+An endless 60Hz pixel-art runner — leap over ground spiders and score a **`+2` bonus** every time you clear a flying spook!
+
+| Action | Hand Gesture | Keyboard |
+| :--- | :--- | :--- |
+| **Start Run** | **Two Fingers Up** (index + middle) | `Spacebar` |
+| **Jump** (`+2` over spooks!) | **One Finger Up** (index only; optional auto-hop) | `Spacebar` |
+| **Back to Title / Shelf** | Hold **W-Shaped Fingers** (`~0.65s`) | `Esc` |
+
+### 🚀 Space Shoota
+A 60Hz `1200×720` arcade meteor shooter — bank your starfighter through rotating pixel-masked meteors and trigger 71-frame explosions!
+
+| Action | Hand Gesture | Keyboard |
+| :--- | :--- | :--- |
+| **Start Run** | **Two Fingers Up** (index + middle) | `Spacebar` |
+| **Fly Starfighter** | **Index Finger Only** (2D flight, knuckle-stabilized while clicking) | `WASD` / `Arrow Keys` |
+| **Fire Laser** | **Bend / Self-Click Index Finger** (tap or hold, `400ms` cooldown) | `Spacebar` |
+| **Back to Title / Shelf** | Hold **W-Shaped Fingers** (`~0.65s`) | `Esc` |
+
+---
+
+## 🧭 Global Cabinet Hand Controls
 
 | Action | Hand Gesture | Mouse / Keyboard |
 | :--- | :--- | :--- |
-| **Aim Cursor** | Point your **index finger** | Move mouse |
-| **Select / Launch** | **Pinch** (thumb + index) or **Dwell** (`0.85s`) | Click |
-| **Back to Library** | Hold **W-shaped fingers** (`0.65s`) on a game's title screen | Click **← Back to Library** or press `Esc` |
-
-### Silly Knight (Playable Now)
-
-| Action | Hand Gesture | Keyboard |
-| :--- | :--- | :--- |
-| **Start Game** | **Two Fingers Up** (index + middle, ring & pinky folded) | `Spacebar` |
-| **Jump** (`+2` over flying spooks!) | **One Finger Up** (index only; optional auto-hop toggle) | `Spacebar` |
-| **Back to Title / Library** | **W-Shaped Fingers** (4 fingers up, middle & ring entwined, hold `~0.65s`) | `Esc` |
-
-### Space Shoota (Playable Now)
-
-| Action | Hand Gesture | Keyboard |
-| :--- | :--- | :--- |
-| **Start Game** | **Two Fingers Up** (index + middle) on Title Screen | `Spacebar` |
-| **Steer Starfighter** | **Index Finger Only** (point & move in 2D; knuckle-stabilized while clicking) | `WASD` or `Arrow Keys` |
-| **Fire Laser** (`400ms` cooldown) | **Bend / Self-Click Index Finger** (tap or hold like a trigger) | `Spacebar` |
-| **Back to Title / Library** | **W-Shaped Fingers** (hold `~0.65s`) | `Esc` |
+| **Move Air Cursor** | Point your **index finger** | Move mouse |
+| **Click / Launch Case** | **Pinch** (thumb + index) or **Dwell** (`0.85s`) | Click |
+| **Return to Shelf** | Hold **W-Shaped Fingers** (`~0.65s`) on any Title Screen | **← Back to Library** or `Esc` |
 
 ---
 
-## How the Hand Tracking Works
+## 🧠 Under the Hood: How the Tracking Stays Fast
 
-1. **Detect (`1 / 10` frames):** Captures a mirrored webcam frame into a `224×224` letterboxed canvas and runs MediaPipe `HandLandmarker` to locate 21 3D hand landmarks.
-2. **Track (intermediate frames):** Propagates the 21 landmarks smoothly across frames using a custom **2-level Lucas-Kanade optical flow** tracker in JavaScript (`core/hand_tracker.js`), keeping frame rates high without running neural inference on every frame.
-3. **Instant Recover:** If optical flow loses confidence (`< 16` valid landmarks), the tracker immediately forces a fresh MediaPipe detection on the next frame.
-4. **Shared Gesture Primitives:** Finger-extension states, pinch distance, index-tip Air Cursor coordinates, and W-shaped finger detection are computed in `core/gestures.js` and routed either to the Air Cursor (in the Library / Title Screen) or to the active game module.
+Running a full neural network on every single webcam frame can bog down browser games. Instead, R-Cade Vision uses a 3-stage hybrid pipeline:
 
----
-
-## Project Structure
-
-```text
-.
-├── index.html                  # Dual-view 2000s Retro Dark-Wood & CRT Console
-├── styles.css                  # Retro hardware styling, 3D fader, 3D cases, ripped papers
-├── app.js                      # View router, persistent camera loop, 3D fader & LCD wiring
-├── game.js                     # Silly Knight 60Hz HTML5 Canvas engine (+2 flying spook bonus)
-├── assets/
-│   ├── ui/                     # Dark-grey wood, wood trim, TV chassis & CRT bezel textures
-│   └── space-shooter/          # Space Shoota sprites, 71-frame explosions & audio tracks
-├── core/
-│   ├── gestures.js             # Shared gesture primitives (pinch, 1/2 fingers, W-shaped, etc.)
-│   ├── hand_tracker.js         # Persistent MediaPipe + 2-level Lucas-Kanade tracker
-│   ├── air_cursor.js           # Hand-steered Air Cursor (point + pinch/dwell to click)
-│   ├── audio_manager.js        # Master volume & mute state persisted in localStorage
-│   └── lcd_digits.js           # Dynamic 888 7-segment retro Radio LCD SVG renderer
-├── games/
-│   ├── registry.js             # Central game shelf catalog (Silly Knight + Space Shoota)
-│   ├── game_interface.js       # Shared game module contract for plug-and-play games
-│   ├── silly-knight/game.js    # Silly Knight adapter + custom 3D case spine art
-│   ├── space-shooter/          # Space Shoota 60Hz engine.js + hand-gesture adapter game.js
-│   └── pong/game.js            # Prepared module slot for future Gesture Pong
-├── graphics/, audio/, fonts/   # Silly Knight assets + MayhartWindah, m5x7, Supercharge & Oxanium fonts
-└── vercel.json                 # Clean static Vercel configuration
-```
-
-### Adding New Games
-
-Any HTML5 Canvas game can plug into the shelf by exporting `{ id, title, controls, spineArt, create(host) }` and registering it in `games/registry.js`. The persistent webcam stream, 3D volume fader, Air Cursor, and W-shaped back navigation work automatically with zero camera restarts.
+1. **`DETECT` (1 in 10 frames):** Captures a mirrored `224×224` letterboxed frame and runs MediaPipe `HandLandmarker` to pinpoint all 21 hand landmarks.
+2. **`TRACK` (intermediate frames):** Propagates all 21 landmarks smoothly across frames using a custom **2-level Lucas-Kanade optical flow** pyramid in JavaScript, keeping FPS high and latency low.
+3. **`RECOVER` (instant fallback):** If fewer than 16 landmarks survive optical flow, the tracker immediately triggers a fresh MediaPipe detection on the very next frame — no frozen hands.
 
 ---
 
-## Run Locally
+## ▶️ Run Locally
 
-Because webcam access (`getUserMedia`) and ES modules require a local server (or HTTPS):
+Because webcam access (`getUserMedia`) and ES modules require a local HTTP server (or HTTPS):
 
 ```bash
 python -m http.server 8000
 ```
 
-Then open `http://localhost:8000` in Chrome, Edge, or Firefox and click the red **CAMERA LIVE · STOP** lamp switch to enable hand tracking.
-
----
-
-## Deploy to Vercel
-
-This project is a pure static site with `vercel.json` (`{ "cleanUrls": true }`).
-
-1. Push the repository to GitHub.
-2. Import the repository in [Vercel](https://vercel.com/).
-3. Leave **Framework Preset** as `Other`, **Build Command** empty, and **Output Directory** empty.
-4. Click **Deploy** — Vercel serves over HTTPS automatically so browser webcam permissions work out of the box.
+Open `http://localhost:8000` in Chrome, Edge, or Firefox, hit the red **ENABLE CAMERA** switch, and pick a game off the shelf!
