@@ -3,120 +3,296 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Silly Knight — Camera Gesture Edition</title>
+  <title>Gesture Arcade — Retro CRT Hand-Controlled Hub</title>
   <link rel="icon" type="image/png" href="./graphics/logo.png">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.js" defer></script>
 </head>
-<body>
-  <header class="site-header">
-    <div class="header-inner">
-      <div class="brand">
-        <img src="./graphics/logo.png" alt="" class="brand-logo" width="32" height="32">
-        <div>
-          <h1>Silly Knight</h1>
-          <p class="subtitle">1-hand MediaPipe + Lucas-Kanade gesture controls (Spacebar always supported)</p>
+<body data-view="library">
+  <!-- Floating Hand-Controlled Air Cursor -->
+  <div id="air-cursor" class="air-cursor" data-visible="false" data-pinching="false" data-flash="false" aria-hidden="true">
+    <svg viewBox="0 0 48 48" width="48" height="48">
+      <circle class="air-cursor-track" cx="24" cy="24" r="20" fill="rgba(56, 189, 248, 0.14)" stroke="rgba(56, 189, 248, 0.45)" stroke-width="2.5"></circle>
+      <circle class="air-cursor-progress" cx="24" cy="24" r="20" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" transform="rotate(-90 24 24)"></circle>
+      <circle class="air-cursor-dot" cx="24" cy="24" r="4.5" fill="#ffffff"></circle>
+    </svg>
+  </div>
+
+  <!-- Retro 2000s Dark Wood & CRT Console Shell -->
+  <div class="console-shell">
+    <!-- TOP TITLE BAR (Dark-Grey Wood Grain) -->
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <button type="button" id="back-library-btn" class="hw-btn back-btn" data-hand-clickable hidden>
+          &larr; Back to Library
+        </button>
+
+        <div id="brand-mark" class="brand-mark" aria-hidden="true">
+          <img src="./graphics/logo.png" alt="" width="24" height="24">
+        </div>
+
+        <div class="brand-copy">
+          <h1 id="header-title">GESTURE ARCADE</h1>
+          <p id="header-subtitle">Webcam Hand-Controlled Game Hub &middot; MediaPipe + Lucas-Kanade</p>
         </div>
       </div>
 
-      <div class="header-actions">
-        <div class="volume-control" role="group" aria-label="Audio volume">
-          <button type="button" id="volume-btn" class="volume-btn" title="Mute / Unmute audio" aria-label="Mute audio">
-            <svg id="volume-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-              <path class="vol-wave-low" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-              <path class="vol-wave-high" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-              <line class="vol-mute-x" x1="23" y1="9" x2="17" y2="15"></line>
-              <line class="vol-mute-x" x1="17" y1="9" x2="23" y2="15"></line>
-            </svg>
-          </button>
-          <input type="range" id="volume-slider" class="volume-slider" min="0" max="100" step="1" value="100" aria-label="Master volume">
-          <span id="volume-value" class="volume-value">100%</span>
-        </div>
-        <button type="button" id="reset-score-btn" class="btn btn-secondary">Reset High Score</button>
+      <div class="top-bar-right">
+        <!-- 3D Amp Pilot Lamp + Regular Text (Library View) -->
+        <button type="button" id="air-cursor-toggle-btn" class="amp-lamp-control" data-active="true" data-hand-clickable title="Toggle hand-controlled Air Cursor">
+          <span class="amp-lamp-bezel" aria-hidden="true">
+            <span class="amp-lamp-collar">
+              <span class="amp-lamp-jewel">
+                <span class="amp-lamp-glint"></span>
+              </span>
+            </span>
+          </span>
+          <span id="air-cursor-label" class="amp-lamp-text">AIR CURSOR: ON</span>
+        </button>
+
+        <!-- Reset High Score (Game View) -->
+        <button type="button" id="reset-score-btn" class="hw-btn" data-hand-clickable hidden>
+          Reset High Score
+        </button>
+
+        <!-- 3D Illuminated Red Lamp Button with Etched Text -->
+        <button type="button" id="camera-toggle-btn" class="red-lamp-btn" data-lit="false" title="Enable / Stop webcam hand tracking">
+          <span class="red-lamp-cap">
+            <span class="red-lamp-rim" aria-hidden="true"></span>
+            <span id="camera-btn-label" class="red-lamp-etched">ENABLE CAMERA</span>
+          </span>
+        </button>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <main class="container">
-    <section class="stage-grid" aria-label="Game and Camera">
-      <!-- Game Panel -->
-      <section class="panel game-panel" aria-labelledby="game-heading">
-        <div class="panel-head">
-          <div class="panel-title-row">
-            <h2 id="game-heading">Game Stage</h2>
-            <span id="game-state-badge" class="state-badge" data-state="title">TITLE SCREEN</span>
-          </div>
-          <div class="score-pills" aria-live="polite">
-            <span class="pill">Score: <strong id="score-readout">0</strong></span>
-            <span class="pill">Best: <strong id="high-score-readout">0</strong></span>
+    <!-- ANGLED HORIZONTAL WOOD MOLDING (Under Title Bar) -->
+    <div class="wood-molding wood-molding-top" aria-hidden="true"></div>
+
+    <!-- MIDDLE CONSOLE BAY: Left 3D Volume TV Side | Center Rack or Main CRT | Right Camera CRT Dock -->
+    <main class="middle-bay">
+      <!-- LEFT TV CHASSIS PANEL: 3D Amp Volume Fader + 7-Seg Radio LCD -->
+      <aside class="tv-side-left" aria-label="Master Volume Control">
+        <span class="etched-label etched-vol-title">VOLUME</span>
+
+        <!-- Authentic 888 7-Segment Radio LCD (%) -->
+        <div class="radio-lcd vol-lcd" aria-live="polite" aria-label="Master volume level">
+          <div class="radio-lcd-glass">
+            <svg id="vol-lcd-svg" class="lcd-7seg-svg" aria-hidden="true"></svg>
+            <span class="lcd-unit-pct">%</span>
           </div>
         </div>
 
-        <div class="game-canvas-wrap">
-          <canvas id="game-canvas" width="800" height="400" aria-label="Silly Knight game canvas"></canvas>
-          <div id="action-toast" class="action-toast" data-visible="false" role="status" aria-live="polite"></div>
+        <!-- 3D Machine / Amp-Sim Vertical Volume Fader (No Blue Light) -->
+        <div id="fader-control" class="fader-unit" role="slider" tabindex="0" aria-label="Master Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+          <div class="fader-ticks" aria-hidden="true">
+            <span class="tick major" style="top: 4%"></span>
+            <span class="tick minor" style="top: 22%"></span>
+            <span class="tick minor" style="top: 40%"></span>
+            <span class="tick major" style="top: 50%"></span>
+            <span class="tick minor" style="top: 68%"></span>
+            <span class="tick minor" style="top: 83%"></span>
+            <span class="tick major" style="top: 96%"></span>
+          </div>
+
+          <div id="fader-track" class="fader-channel">
+            <div class="fader-slot"></div>
+          </div>
+
+          <div id="fader-knob" class="fader-knob" aria-hidden="true">
+            <span class="knob-bevel-top"></span>
+            <span class="knob-saddle">
+              <span class="knob-index-line"></span>
+            </span>
+            <span class="knob-bevel-bottom"></span>
+          </div>
         </div>
 
-        <div class="game-footer-bar">
-          <span class="hint-text">Keyboard backup: <kbd>SPACE</kbd> Start / Jump &middot; <kbd>ESC</kbd> Back to Title</span>
-          <label class="toggle-inline">
+        <button type="button" id="mute-toggle-btn" class="etched-mute-btn" data-muted="false" data-hand-clickable title="Click to mute or unmute audio">
+          MIN / MUTE
+        </button>
+      </aside>
+
+      <!-- CENTER BAY: Swaps between Dark-Wood Game Shelf (Screen 01) and Main CRT Game TV (Screen 02) -->
+      <section class="center-bay" aria-label="Arcade Center Stage">
+        <!-- SCREEN 01: DARK-GREY WOOD GAME SHELF -->
+        <div id="library-view" class="library-cabinet">
+          <h2 id="library-heading" class="shelf-heading">GAME LIBRARY (1 SLOT)</h2>
+
+          <div class="shelf-cavity">
+            <div id="game-shelf-rack" class="game-shelf-rack" role="list" aria-label="Available game cases"></div>
+          </div>
+
+          <p id="shelf-description" class="shelf-description"></p>
+        </div>
+
+        <!-- SCREEN 02: MAIN BLENDED CRT GAME TV -->
+        <div id="stage-view" class="main-crt-wrap" hidden>
+          <div class="main-crt-glass">
+            <canvas id="game-canvas" width="800" height="400" aria-label="Active arcade game canvas"></canvas>
+
+            <div class="crt-hud-overlay" aria-live="polite">
+              <span id="game-state-badge" class="crt-state-dot" data-state="title">&#9679; TITLE SCREEN</span>
+              <span id="score-readout-wrap" class="crt-best-hud">BEST: <strong id="high-score-readout">0</strong></span>
+            </div>
+
+            <div id="action-toast" class="action-toast" data-visible="false" role="status" aria-live="polite"></div>
+          </div>
+          <img src="./assets/ui/crt-bezel.png" alt="" class="crt-bezel-img" aria-hidden="true">
+        </div>
+      </section>
+
+      <!-- RIGHT TV CHASSIS PANEL: Persistent Camera Dock (Blended CRT + 7-Seg Radio LCD + Etched Text) -->
+      <aside class="tv-side-right" aria-labelledby="camera-heading">
+        <div class="dock-top-row">
+          <h2 id="camera-heading" class="etched-label etched-dock-title">PERSISTENT CAMERA DOCK</h2>
+
+          <!-- Authentic 888 7-Segment Radio LCD (FPS / Mode) -->
+          <div class="radio-lcd fps-lcd" aria-label="Camera FPS and tracker mode">
+            <div class="radio-lcd-glass fps-lcd-glass">
+              <svg id="fps-lcd-svg" class="lcd-7seg-svg" aria-hidden="true"></svg>
+              <div class="lcd-micro-stack">
+                <span id="fps-lcd-top" class="lcd-micro-top">OFF</span>
+                <span id="fps-lcd-sub" class="lcd-micro-sub">CAM IDLE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Blended Small CRT Camera Screen -->
+        <div class="cam-crt-wrap">
+          <div class="cam-crt-glass">
+            <video id="webcam-video" width="480" height="360" playsinline muted hidden></video>
+            <canvas id="camera-canvas" width="480" height="360" aria-label="Mirrored webcam preview with 21-point MediaPipe hand skeleton"></canvas>
+            <div id="camera-overlay-state" class="media-overlay" data-visible="true">
+              <p id="camera-overlay-text">Press the red <strong>ENABLE CAMERA</strong> switch above for hand tracking, or use mouse &amp; Spacebar anytime.</p>
+            </div>
+          </div>
+          <img src="./assets/ui/crt-bezel.png" alt="" class="crt-bezel-img" aria-hidden="true">
+        </div>
+
+        <!-- Engraved Divider Groove -->
+        <div class="etched-groove" aria-hidden="true"></div>
+
+        <!-- Etched Text Directly on the Matte Dark TV Side (No Box!) -->
+        <div class="etched-tv-notes">
+          <h3 id="dock-etched-heading" class="etched-subheading">WEBSITE HAND NAVIGATION</h3>
+          <ul id="dock-etched-list" class="etched-list">
+            <li>&bull; Point Index Finger &mdash; Steer Air Cursor across cases &amp; switches</li>
+            <li>&bull; Pinch (Thumb + Index) or Dwell 0.85s &mdash; Click / Launch game</li>
+            <li>&bull; Hold W-Shaped Fingers (0.65s) &mdash; Return to Library / Title</li>
+          </ul>
+          <p id="gesture-status" class="etched-status-line" aria-live="polite">Camera idle. Mouse &amp; Spacebar active.</p>
+        </div>
+      </aside>
+    </main>
+
+    <!-- ANGLED HORIZONTAL WOOD SHELF LEDGE (Above Ripped Papers) -->
+    <div class="wood-molding wood-molding-mid" aria-hidden="true"></div>
+
+    <!-- LOWER BLACK/DARK-GREY WOOD BOARD (Compact — Never Over-Extended!) -->
+    <section class="lower-wood-board" aria-label="Notes and Gesture Guides">
+      <!-- SCREEN 01 BOARD: 2 Taped Ripped White Papers (Left) + 3 Pinned Ripped White Papers (Right) -->
+      <div id="library-board" class="library-board-layout">
+        <div class="taped-papers-col">
+          <!-- Taped Ripped White Paper #1: Hand Navigation Banner -->
+          <article class="taped-paper-wrap tilt-neg-sm">
+            <span class="masking-tape tape-left" aria-hidden="true"></span>
+            <span class="masking-tape tape-right" aria-hidden="true"></span>
+            <div class="ripped-paper ripped-wide-1">
+              <span class="paper-eyebrow ink-blue">HAND-CONTROLLED ARCADE LIBRARY</span>
+              <h2 class="paper-heading">Choose a Game &mdash; Hands-Free or Keyboard</h2>
+              <p class="paper-body">Point your index finger to steer the cyan Air Cursor across the game shelf, pinch or hold 0.85s to launch any game, and hold W-shaped fingers to return here.</p>
+            </div>
+          </article>
+
+          <!-- Taped Ripped White Paper #2: Architecture Note Bar -->
+          <article class="taped-paper-wrap tilt-pos-sm">
+            <span class="masking-tape tape-left tape-alt-l" aria-hidden="true"></span>
+            <span class="masking-tape tape-right tape-alt-r" aria-hidden="true"></span>
+            <div class="ripped-paper ripped-wide-2">
+              <p class="paper-code-title">PLUG-AND-PLAY ARCHITECTURE: games/registry.js + games/game_interface.js</p>
+              <p class="paper-body">Add any new Canvas game by exporting { id, title, controls, create(host) } and registering it &mdash; camera, 3D volume, Air Cursor, and W-shaped back navigation work automatically.</p>
+            </div>
+          </article>
+        </div>
+
+        <!-- 3 Pinned Ripped White Paper Gesture Cards -->
+        <div class="pinned-papers-col" aria-label="Global website hand gestures">
+          <article class="pinned-paper-wrap tilt-pin-1">
+            <span class="pushpin-3d" aria-hidden="true">
+              <svg viewBox="0 0 40 34" width="40" height="34">
+                <path d="M 15 29 L 36 17 L 40 22 L 18 31 Z" fill="rgba(0,0,0,0.28)"/>
+                <ellipse cx="15" cy="29.5" rx="2.2" ry="1.4" fill="rgba(28,25,23,0.75)"/>
+                <path d="M 14 28 L 19 20 L 21 21 L 16 29 Z" fill="#94a3b8"/>
+                <ellipse cx="20.5" cy="19" rx="9.5" ry="6" transform="rotate(-22 20.5 19)" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.8"/>
+                <path d="M 16 16 L 23 6 L 30 10 L 23 20 Z" fill="#b91c1c"/>
+                <ellipse cx="27.5" cy="6.5" rx="8.5" ry="5.5" transform="rotate(-24 27.5 6.5)" fill="#ef4444" stroke="#7f1d1d" stroke-width="0.8"/>
+                <ellipse cx="25" cy="4.5" rx="3" ry="1.5" transform="rotate(-24 25 4.5)" fill="rgba(255,255,255,0.85)"/>
+              </svg>
+            </span>
+            <div class="ripped-paper ripped-pin-1">
+              <span class="ink-bar bar-blue"></span>
+              <span class="pin-tag ink-blue">GESTURE 01</span>
+              <h3 class="pin-title">POINT &rarr; AIM CURSOR</h3>
+              <p class="pin-desc">Raise your index finger to steer the cyan reticle over cases &amp; switches.</p>
+            </div>
+          </article>
+
+          <article class="pinned-paper-wrap tilt-pin-2">
+            <span class="pushpin-3d" aria-hidden="true">
+              <svg viewBox="0 0 40 34" width="40" height="34">
+                <path d="M 15 29 L 36 17 L 40 22 L 18 31 Z" fill="rgba(0,0,0,0.28)"/>
+                <ellipse cx="15" cy="29.5" rx="2.2" ry="1.4" fill="rgba(28,25,23,0.75)"/>
+                <path d="M 14 28 L 19 20 L 21 21 L 16 29 Z" fill="#94a3b8"/>
+                <ellipse cx="20.5" cy="19" rx="9.5" ry="6" transform="rotate(-18 20.5 19)" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.8"/>
+                <path d="M 16 16 L 23 6 L 30 10 L 23 20 Z" fill="#b91c1c"/>
+                <ellipse cx="27.5" cy="6.5" rx="8.5" ry="5.5" transform="rotate(-20 27.5 6.5)" fill="#ef4444" stroke="#7f1d1d" stroke-width="0.8"/>
+                <ellipse cx="25" cy="4.5" rx="3" ry="1.5" transform="rotate(-20 25 4.5)" fill="rgba(255,255,255,0.85)"/>
+              </svg>
+            </span>
+            <div class="ripped-paper ripped-pin-2">
+              <span class="ink-bar bar-green"></span>
+              <span class="pin-tag ink-green">GESTURE 02</span>
+              <h3 class="pin-title">PINCH / DWELL &rarr; SELECT</h3>
+              <p class="pin-desc">Pinch thumb + index, or hover 0.85s, to launch any highlighted case.</p>
+            </div>
+          </article>
+
+          <article class="pinned-paper-wrap tilt-pin-3">
+            <span class="pushpin-3d" aria-hidden="true">
+              <svg viewBox="0 0 40 34" width="40" height="34">
+                <path d="M 15 29 L 36 17 L 40 22 L 18 31 Z" fill="rgba(0,0,0,0.28)"/>
+                <ellipse cx="15" cy="29.5" rx="2.2" ry="1.4" fill="rgba(28,25,23,0.75)"/>
+                <path d="M 14 28 L 19 20 L 21 21 L 16 29 Z" fill="#94a3b8"/>
+                <ellipse cx="20.5" cy="19" rx="9.5" ry="6" transform="rotate(-24 20.5 19)" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.8"/>
+                <path d="M 16 16 L 23 6 L 30 10 L 23 20 Z" fill="#b91c1c"/>
+                <ellipse cx="27.5" cy="6.5" rx="8.5" ry="5.5" transform="rotate(-26 27.5 6.5)" fill="#ef4444" stroke="#7f1d1d" stroke-width="0.8"/>
+                <ellipse cx="25" cy="4.5" rx="3" ry="1.5" transform="rotate(-26 25 4.5)" fill="rgba(255,255,255,0.85)"/>
+              </svg>
+            </span>
+            <div class="ripped-paper ripped-pin-3">
+              <span class="ink-bar bar-rose"></span>
+              <span class="pin-tag ink-rose">GESTURE 03</span>
+              <h3 class="pin-title">W-SHAPED &rarr; BACK HOME</h3>
+              <p class="pin-desc">Entwine middle &amp; ring fingers in a W (0.65s) to return to Title or Library.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- SCREEN 02 BOARD: Compact Etched Options + Dynamic Pinned Papers (Only As Many As Active Game Gestures!) -->
+      <div id="stage-board" class="stage-board-layout" hidden>
+        <div class="stage-board-meta">
+          <span id="stage-keyboard-hint" class="board-etched-hint"></span>
+          <label id="auto-hop-wrap" class="board-checkbox" hidden>
             <input type="checkbox" id="auto-hop-checkbox">
             <span>Auto-hop while holding 1 finger</span>
           </label>
         </div>
-      </section>
 
-      <!-- Camera Gesture Panel -->
-      <section class="panel camera-panel" aria-labelledby="camera-heading">
-        <div class="panel-head">
-          <h2 id="camera-heading">Camera &amp; Hand Tracker</h2>
-          <button type="button" id="camera-toggle-btn" class="btn btn-primary">Enable Camera</button>
-        </div>
-
-        <div class="camera-canvas-wrap">
-          <video id="webcam-video" width="480" height="360" playsinline muted hidden></video>
-          <canvas id="camera-canvas" width="480" height="360" aria-label="Webcam preview with MediaPipe hand skeleton"></canvas>
-          <div id="camera-overlay-state" class="media-overlay" data-visible="true">
-            <p id="camera-overlay-text">Camera is off. Click "Enable Camera" to play with hand gestures, or press SPACE to play with keyboard.</p>
-          </div>
-        </div>
-
-        <p id="gesture-status" class="status-line" aria-live="polite">Waiting for camera. Spacebar works anytime.</p>
-      </section>
-    </section>
-
-    <!-- Gesture Guide -->
-    <section class="panel guide-panel" aria-labelledby="guide-heading">
-      <div class="panel-head">
-        <h2 id="guide-heading">Hand Gesture Controls</h2>
-        <span class="guide-note">MediaPipe 1/10-frame detection + Lucas-Kanade 2-level tracking</span>
-      </div>
-
-      <div class="gesture-cards">
-        <article id="card-start" class="gesture-card" data-gesture="start" data-active="false">
-          <div class="gesture-badge badge-start">START GAME</div>
-          <h3>Two Fingers Up</h3>
-          <p>Raise your <strong>index + middle</strong> fingers (ring &amp; pinky folded) on the title screen to start a run.</p>
-        </article>
-
-        <article id="card-jump" class="gesture-card" data-gesture="jump" data-active="false">
-          <div class="gesture-badge badge-jump">JUMP</div>
-          <h3>One Finger Up</h3>
-          <p>Raise your <strong>index finger</strong> only (middle, ring &amp; pinky folded) to jump over spiders and spooks.</p>
-        </article>
-
-        <article id="card-close" class="gesture-card" data-gesture="close" data-active="false">
-          <div class="gesture-badge badge-close">BACK TO TITLE</div>
-          <h3>W-Shaped Fingers</h3>
-          <p>Extend all 4 fingers with <strong>middle &amp; ring entwined/crossed</strong> in the center and index/pinky spread into a <strong>W</strong>. Hold briefly (~0.65s) in-game to return to the title screen.</p>
-        </article>
+        <div id="stage-controls-grid" class="stage-pinned-row" aria-label="Active game gesture controls"></div>
       </div>
     </section>
-  </main>
-
-  <footer class="site-footer">
-    <p>Silly Knight Web &mdash; Runs 100% locally in your browser (HTML5 Canvas + MediaPipe Tasks Vision + Lucas-Kanade tracker).</p>
-  </footer>
+  </div>
 </body>
 </html>
