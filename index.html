@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Silly Knight — Camera Gesture Edition</title>
+  <link rel="icon" type="image/png" href="./graphics/logo.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <img src="./graphics/logo.png" alt="" class="brand-logo" width="32" height="32">
+        <div>
+          <h1>Silly Knight</h1>
+          <p class="subtitle">1-hand MediaPipe + Lucas-Kanade gesture controls (Spacebar always supported)</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="mute-toggle-btn" class="btn btn-secondary">Mute Audio</button>
+        <button type="button" id="reset-score-btn" class="btn btn-secondary">Reset High Score</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stage-grid" aria-label="Game and Camera">
+      <!-- Game Panel -->
+      <section class="panel game-panel" aria-labelledby="game-heading">
+        <div class="panel-head">
+          <div class="panel-title-row">
+            <h2 id="game-heading">Game Stage</h2>
+            <span id="game-state-badge" class="state-badge" data-state="title">TITLE SCREEN</span>
+          </div>
+          <div class="score-pills" aria-live="polite">
+            <span class="pill">Score: <strong id="score-readout">0</strong></span>
+            <span class="pill">Best: <strong id="high-score-readout">0</strong></span>
+          </div>
+        </div>
+
+        <div class="game-canvas-wrap">
+          <canvas id="game-canvas" width="800" height="400" aria-label="Silly Knight game canvas"></canvas>
+          <div id="action-toast" class="action-toast" data-visible="false" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="game-footer-bar">
+          <span class="hint-text">Keyboard backup: <kbd>SPACE</kbd> Start / Jump &middot; <kbd>ESC</kbd> Back to Title</span>
+          <label class="toggle-inline">
+            <input type="checkbox" id="auto-hop-checkbox">
+            <span>Auto-hop while holding 1 finger</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Camera Gesture Panel -->
+      <section class="panel camera-panel" aria-labelledby="camera-heading">
+        <div class="panel-head">
+          <h2 id="camera-heading">Camera &amp; Hand Tracker</h2>
+          <button type="button" id="camera-toggle-btn" class="btn btn-primary">Enable Camera</button>
+        </div>
+
+        <div class="camera-canvas-wrap">
+          <video id="webcam-video" width="480" height="360" playsinline muted hidden></video>
+          <canvas id="camera-canvas" width="480" height="360" aria-label="Webcam preview with MediaPipe hand skeleton"></canvas>
+          <div id="camera-overlay-state" class="media-overlay" data-visible="true">
+            <p id="camera-overlay-text">Camera is off. Click "Enable Camera" to play with hand gestures, or press SPACE to play with keyboard.</p>
+          </div>
+        </div>
+
+        <p id="gesture-status" class="status-line" aria-live="polite">Waiting for camera. Spacebar works anytime.</p>
+      </section>
+    </section>
+
+    <!-- Gesture Guide -->
+    <section class="panel guide-panel" aria-labelledby="guide-heading">
+      <div class="panel-head">
+        <h2 id="guide-heading">Hand Gesture Controls</h2>
+        <span class="guide-note">MediaPipe 1/10-frame detection + Lucas-Kanade 2-level tracking</span>
+      </div>
+
+      <div class="gesture-cards">
+        <article id="card-start" class="gesture-card" data-gesture="start" data-active="false">
+          <div class="gesture-badge badge-start">START GAME</div>
+          <h3>Two Fingers Up</h3>
+          <p>Raise your <strong>index + middle</strong> fingers (ring &amp; pinky folded) on the title screen to start a run.</p>
+        </article>
+
+        <article id="card-jump" class="gesture-card" data-gesture="jump" data-active="false">
+          <div class="gesture-badge badge-jump">JUMP</div>
+          <h3>One Finger Up</h3>
+          <p>Raise your <strong>index finger</strong> only (middle, ring &amp; pinky folded) to jump over spiders and spooks.</p>
+        </article>
+
+        <article id="card-close" class="gesture-card" data-gesture="close" data-active="false">
+          <div class="gesture-badge badge-close">BACK TO TITLE</div>
+          <h3>W-Shaped Fingers</h3>
+          <p>Extend all 4 fingers with <strong>middle &amp; ring entwined/crossed</strong> in the center and index/pinky spread into a <strong>W</strong>. Hold briefly (~0.65s) in-game to return to the title screen.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Silly Knight Web &mdash; Runs 100% locally in your browser (HTML5 Canvas + MediaPipe Tasks Vision + Lucas-Kanade tracker).</p>
+  </footer>
+</body>
+</html>
