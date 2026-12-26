@@ -22,6 +22,12 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "PressStart2P";
+  src: url("./fonts/PressStart2P-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
 :root {
   --bg-outer: #050608;
   --text: #f1f5f9;
@@ -48,6 +54,11 @@
   display: none !important;
 }
 
+html,
+body {
+  cursor: url("./assets/ui/cursor-32.png") 5 1, auto;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -60,19 +71,34 @@ body {
   overflow-x: hidden;
 }
 
-/* Floating Hand Air Cursor */
+a,
+button,
+label,
+input[type="checkbox"],
+[role="button"],
+[data-hand-clickable],
+.hw-btn,
+.amp-lamp-control,
+.red-lamp-btn,
+.etched-mute-btn,
+.game-case,
+.board-checkbox {
+  cursor: url("./assets/ui/pointer-32.png") 12 1, pointer !important;
+}
+
+/* Floating Hand Air Cursor (Uses FigCraft Retro Pixel Cursor & Pointer — No Circle / Color Change) */
 .air-cursor {
   position: fixed;
   top: 0;
   left: 0;
-  width: 48px;
-  height: 48px;
-  margin-left: -24px;
-  margin-top: -24px;
+  width: 36px;
+  height: 36px;
+  margin-left: -6px;
+  margin-top: -1px;
   pointer-events: none;
   z-index: 9999;
   opacity: 0;
-  transition: opacity 120ms ease;
+  transition: opacity 100ms ease;
   will-change: transform;
 }
 
@@ -80,22 +106,40 @@ body {
   opacity: 1;
 }
 
-.air-cursor[data-pinching="true"] .air-cursor-dot {
-  fill: var(--start);
-  transform-origin: center;
-  transform: scale(1.35);
+.air-cursor[data-hovering="true"] {
+  margin-left: -14px;
+  margin-top: -1px;
 }
 
-.air-cursor[data-flash="true"] .air-cursor-track {
-  fill: rgba(52, 211, 153, 0.35);
-  stroke: var(--start);
-}
-
-/* Main Retro Console Wrapper (Matches 1440px FigCraft Frame) */
-.console-shell {
+.air-cursor-img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  max-width: 1440px;
-  min-height: 100vh;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
+  user-select: none;
+}
+
+.air-cursor-pointer {
+  display: none;
+}
+
+.air-cursor[data-hovering="true"] .air-cursor-default {
+  display: none;
+}
+
+.air-cursor[data-hovering="true"] .air-cursor-pointer {
+  display: block;
+}
+
+/* Main Retro Console Wrapper (Matches 1440px FigCraft Frame, Scaled 125% by Default) */
+.console-shell {
+  width: min(1440px, 80vw);
+  min-height: 80vh;
+  zoom: 1.25;
   background: #090a0c;
   box-shadow: 0 0 60px rgba(0, 0, 0, 0.9);
   display: flex;
@@ -103,13 +147,31 @@ body {
   overflow-x: hidden;
 }
 
+@media (max-width: 1100px) {
+  .console-shell {
+    width: 100%;
+    min-height: 100vh;
+    zoom: 1;
+  }
+}
+
 /* ===========================
-   TOP TITLE BAR (Black/Dark-Grey Wood)
+   TOP TITLE BAR (Dark-Grey Wood + Neon Red Arcade Frame)
    =========================== */
-.top-bar {
-  min-height: 61px;
-  padding: 10px 28px;
+.top-bar-shell {
+  padding: 9px 9px 7px;
   background: url("./assets/ui/wood-dark.jpg") center / cover no-repeat;
+}
+
+.top-bar {
+  min-height: 69px;
+  padding: 10px 18px;
+  border: 5px solid #ff1414;
+  border-radius: 10px;
+  box-shadow:
+    0 0 8px rgba(255, 20, 20, 0.32),
+    0 0 18px rgba(255, 20, 20, 0.16),
+    inset 0 0 6px rgba(255, 20, 20, 0.14);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -120,37 +182,36 @@ body {
 .top-bar-left {
   display: flex;
   align-items: center;
-  gap: 14px;
-}
-
-.brand-mark {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  background: rgba(56, 189, 248, 0.14);
-  border: 1.5px solid rgba(56, 189, 248, 0.55);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.brand-mark img {
-  image-rendering: pixelated;
+  gap: 16px;
 }
 
 .brand-copy h1 {
   margin: 0;
+  font-family: "PressStart2P", monospace;
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 400;
   letter-spacing: 0.04em;
-  line-height: 1.1;
+  line-height: 1.25;
+  color: #f9ff00;
+  text-shadow:
+    0 0 8px rgba(249, 255, 0, 0.72),
+    0 0 20px rgba(249, 255, 0, 0.42),
+    0 0 34px rgba(250, 204, 21, 0.24);
+}
+
+body[data-view="game"] .brand-copy h1 {
   color: #f8fafc;
+  letter-spacing: 0.02em;
+  text-shadow:
+    0 0 8px rgba(248, 250, 252, 0.35),
+    0 0 18px rgba(192, 132, 252, 0.22);
 }
 
 .brand-copy p {
-  margin: 3px 0 0;
-  font-size: 12px;
+  margin: 7px 0 0;
+  font-family: "PressStart2P", monospace;
+  font-size: 10.5px;
+  line-height: 1.4;
   color: var(--muted);
 }
 
@@ -175,10 +236,21 @@ body {
   transition: filter 140ms ease, border-color 140ms ease;
 }
 
+.back-btn {
+  border-color: #fb2424;
+  color: #f9ff00;
+}
+
 .hw-btn:hover,
 .hw-btn[data-hand-hover="true"] {
   filter: brightness(1.18);
-  border-color: rgba(56, 189, 248, 0.65);
+  border-color: rgba(192, 132, 252, 0.78);
+}
+
+.back-btn:hover,
+.back-btn[data-hand-hover="true"] {
+  border-color: #ff4545;
+  box-shadow: 0 0 10px rgba(251, 36, 36, 0.45);
 }
 
 /* 3D Amp Pilot Lamp + Regular Text (Air Cursor) */
@@ -205,10 +277,17 @@ body {
   border-radius: 50%;
   background: linear-gradient(135deg, #94a3b8 0%, #475569 45%, #0f172a 100%);
   border: 1px solid rgba(203, 213, 225, 0.28);
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.72);
+  box-shadow:
+    0 3px 6px rgba(0, 0, 0, 0.72),
+    0 0 18px rgba(192, 132, 252, 0.42);
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: box-shadow 180ms ease;
+}
+
+.amp-lamp-control[data-active="false"] .amp-lamp-bezel {
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.72);
 }
 
 .amp-lamp-collar {
@@ -226,8 +305,11 @@ body {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, #e0f2fe 0%, #38bdf8 38%, #0284c7 78%, #082f49 100%);
-  box-shadow: 0 0 14px rgba(56, 189, 248, 0.75);
+  background: radial-gradient(circle at 32% 28%, #f3e8ff 0%, #c084fc 38%, #9333ea 78%, #3b0764 100%);
+  box-shadow:
+    0 0 10px rgba(216, 180, 254, 0.95),
+    0 0 22px rgba(192, 132, 252, 0.8),
+    0 0 36px rgba(147, 51, 234, 0.5);
   transition: background 180ms ease, box-shadow 180ms ease;
 }
 
@@ -294,14 +376,22 @@ body {
   box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.16);
 }
 
+.red-lamp-btn[data-lit="true"] {
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.8),
+    0 0 20px rgba(239, 68, 68, 0.52),
+    0 0 40px rgba(225, 29, 72, 0.28);
+}
+
 .red-lamp-btn[data-lit="true"] .red-lamp-cap {
   background:
-    radial-gradient(circle at 50% 45%, rgba(254, 202, 202, 0.5) 0%, rgba(239, 68, 68, 0) 68%),
+    radial-gradient(circle at 50% 45%, rgba(254, 202, 202, 0.56) 0%, rgba(239, 68, 68, 0) 68%),
     linear-gradient(180deg, #ff7a88 0%, #e11d48 25%, #b91c1c 78%, #6b0f1a 100%);
-  border-color: rgba(255, 173, 182, 0.5);
+  border-color: rgba(255, 196, 204, 0.65);
   box-shadow:
-    0 0 18px rgba(239, 68, 68, 0.65),
-    0 2px 4px rgba(127, 29, 29, 0.8);
+    0 0 16px rgba(255, 72, 96, 0.88),
+    0 0 32px rgba(239, 68, 68, 0.62),
+    0 2px 4px rgba(127, 29, 29, 0.85);
 }
 
 .red-lamp-btn:hover .red-lamp-cap {
@@ -381,7 +471,7 @@ body[data-view="game"] .wood-molding-mid::before {
 .middle-bay {
   display: grid;
   grid-template-columns: 126px minmax(0, 1fr) 400px;
-  min-height: 475px;
+  height: 496px;
   background: #08090c;
   position: relative;
   z-index: 2;
@@ -396,6 +486,7 @@ body[data-view="game"] .wood-molding-mid::before {
 @media (max-width: 920px) {
   .middle-bay {
     grid-template-columns: 1fr;
+    height: auto;
   }
 }
 
@@ -424,7 +515,7 @@ body[data-view="game"] .wood-molding-mid::before {
   letter-spacing: 0.14em;
 }
 
-/* Retro Radio 7-Segment LCD Screen */
+/* Retro Radio 7-Segment LCD Screen (Glow Radiating from Inner Glass Outward onto Bezel) */
 .radio-lcd {
   border-radius: 4px;
   padding: 4px;
@@ -436,9 +527,12 @@ body[data-view="game"] .wood-molding-mid::before {
 .radio-lcd-glass {
   position: relative;
   border-radius: 2px;
-  background: linear-gradient(180deg, #7b9078 0%, #93a990 45%, #778c74 100%);
+  background: linear-gradient(180deg, #839a80 0%, #9cb599 45%, #7f967c 100%);
   border: 1px solid rgba(29, 42, 30, 0.7);
-  box-shadow: inset 0 3px 5px rgba(15, 25, 16, 0.35);
+  box-shadow:
+    inset 0 2px 5px rgba(15, 25, 16, 0.3),
+    0 0 8px rgba(164, 202, 158, 0.65),
+    0 0 18px rgba(136, 176, 130, 0.36);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -554,8 +648,13 @@ body[data-view="game"] .wood-molding-mid::before {
   transform: translate(-50%, 0);
   border-radius: 4px;
   background: linear-gradient(180deg, #5a616c 0%, #2c313a 24%, #111317 50%, #1d2128 78%, #3d444e 100%);
-  border: 1px solid rgba(203, 213, 225, 0.24);
-  box-shadow: 0 8px 14px rgba(0, 0, 0, 0.9), 0 2px 4px rgba(0, 0, 0, 0.65);
+  border: 1px solid #f9ff00;
+  box-shadow:
+    0 8px 14px rgba(0, 0, 0, 0.9),
+    0 2px 4px rgba(0, 0, 0, 0.65),
+    0 0 7px rgba(249, 255, 0, 0.3),
+    0 0 14px rgba(249, 255, 0, 0.14),
+    inset 0 0 4px rgba(249, 255, 0, 0.2);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -637,8 +736,9 @@ body[data-view="game"] .wood-molding-mid::before {
 .shelf-heading {
   margin: 0;
   padding: 36px 26px 14px;
-  font-size: 20px;
-  font-weight: 700;
+  font-family: "PressStart2P", monospace;
+  font-size: 18px;
+  font-weight: 400;
   letter-spacing: 0.04em;
   color: rgba(191, 197, 207, 0.88);
   text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.78);
@@ -841,11 +941,13 @@ body[data-view="game"] .wood-molding-mid::before {
 
 .shelf-description {
   margin: 0;
-  padding: 18px 26px 26px;
-  font-size: 14.5px;
-  line-height: 1.5;
+  padding: 16px 26px 20px;
+  font-family: "PressStart2P", monospace;
+  font-size: 11px;
+  line-height: 1.75;
   color: rgba(180, 186, 196, 0.9);
-  min-height: 76px;
+  height: 92px;
+  overflow: hidden;
 }
 
 /* ===========================
@@ -854,17 +956,33 @@ body[data-view="game"] .wood-molding-mid::before {
 .main-crt-wrap {
   position: relative;
   width: 100%;
-  height: 475px;
+  height: 100%;
+  min-height: 475px;
   background:
     url("./assets/ui/tv-chassis.jpg") center / cover no-repeat;
   overflow: hidden;
 }
 
+/* Horror Light-Blue CRT Glow: Radiates Directly From the Inner TV Frame Edge Outward Across the Bezel (Canvas Untouched) */
+.main-crt-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 6.1% 5.8% 7% 5.7%;
+  border-radius: 26px;
+  background: transparent;
+  pointer-events: none;
+  z-index: 7;
+  box-shadow:
+    0 0 12px 2px rgba(175, 238, 255, 0.48),
+    0 0 28px 6px rgba(112, 206, 252, 0.32),
+    0 0 54px 14px rgba(64, 156, 230, 0.18);
+}
+
 .main-crt-glass {
   position: absolute;
-  inset: 28px 34px 28px 34px;
-  border-radius: 30px;
-  background: radial-gradient(circle at 50% 50%, #0e141f 0%, #05070b 80%, #020305 100%);
+  inset: 5.8% 5.5% 6.6% 5.4%;
+  border-radius: 28px;
+  background: radial-gradient(circle at 50% 50%, #1e0e22 0%, #0d0710 75%, #050307 100%);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -901,7 +1019,7 @@ body[data-view="game"] .wood-molding-mid::before {
 }
 
 .crt-state-dot[data-state="playing"] {
-  color: var(--start);
+  color: #9135fa;
 }
 
 .crt-best-hud {
@@ -1010,22 +1128,40 @@ body[data-view="game"] .wood-molding-mid::before {
   opacity: 0.78;
 }
 
-/* Small Blended CRT Camera Viewport */
+/* Small Blended CRT Camera Viewport (Horror Light-Blue Glow From Inner Screen Outward Across Bezel) */
 .cam-crt-wrap {
   position: relative;
   width: 100%;
   aspect-ratio: 358 / 270;
   border-radius: 12px;
-  overflow: hidden;
+  overflow: visible;
   box-shadow: 0 0 0 2px rgba(8, 10, 14, 0.85);
+}
+
+.cam-crt-wrap .crt-bezel-img {
+  border-radius: 12px;
+}
+
+.cam-crt-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 6.1% 5.8% 7% 5.7%;
+  border-radius: 14px;
+  background: transparent;
+  pointer-events: none;
+  z-index: 7;
+  box-shadow:
+    0 0 10px 2px rgba(175, 238, 255, 0.46),
+    0 0 22px 5px rgba(112, 206, 252, 0.3),
+    0 0 40px 10px rgba(64, 156, 230, 0.16);
 }
 
 .cam-crt-glass {
   position: absolute;
-  inset: 12px;
-  border-radius: 18px;
+  inset: 5.8% 5.5% 6.6% 5.4%;
+  border-radius: 15px;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 50%, #0e1522 0%, #05080d 80%, #020306 100%);
+  background: radial-gradient(circle at 50% 50%, #1e0e22 0%, #0e0712 75%, #070308 100%);
 }
 
 #camera-canvas {
@@ -1043,7 +1179,7 @@ body[data-view="game"] .wood-molding-mid::before {
   justify-content: center;
   padding: 18px;
   text-align: center;
-  background: rgba(6, 9, 16, 0.88);
+  background: rgba(14, 7, 18, 0.68);
   color: #cbd5e1;
   font-size: 12.5px;
   line-height: 1.45;
@@ -1095,22 +1231,47 @@ body[data-view="game"] .wood-molding-mid::before {
   text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.8);
 }
 
+.etched-list li {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .etched-status-line {
   margin: 2px 0 0;
   font-size: 10.5px;
   font-family: Consolas, ui-monospace, monospace;
   color: rgba(120, 134, 152, 0.85);
   text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  height: 16px;
 }
 
 /* ===========================
-   LOWER BLACK/DARK-GREY WOOD BOARD (Compact)
+   LOWER ARCADE CARPET BOARD (Halftone Wallpaper + Neon Red Frame Over Dark Wood)
    =========================== */
 .lower-wood-board {
+  position: relative;
   flex: 1;
-  min-height: 340px;
-  padding: 22px 32px 26px;
-  background: url("./assets/ui/wood-dark.jpg") center / cover no-repeat;
+  min-height: 350px;
+  padding: 11px 9px 14px;
+  background: #0b0c10 url("./assets/ui/halftone-carpet.jpg?v=8") center top / cover no-repeat;
+  overflow: hidden;
+}
+
+.lower-arcade-frame {
+  position: relative;
+  z-index: 1;
+  min-height: 330px;
+  padding: 20px 24px 24px;
+  border: 5px solid #ff1414;
+  border-radius: 10px;
+  box-shadow:
+    0 0 8px rgba(255, 20, 20, 0.3),
+    0 0 18px rgba(255, 20, 20, 0.14),
+    inset 0 0 6px rgba(255, 20, 20, 0.12);
 }
 
 /* SCREEN 01 BOARD LAYOUT */
@@ -1404,20 +1565,4 @@ body[data-view="game"] .wood-molding-mid::before {
 .stage-pin-card .pin-desc {
   font-size: 12px;
   line-height: 1.48;
-}
-
-.stage-pin-card[data-active="true"] {
-  filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.35)) drop-shadow(3px 8px 14px rgba(0, 0, 0, 0.7));
-}
-
-.stage-pin-card[data-tone="start"][data-active="true"] {
-  filter: drop-shadow(0 0 18px rgba(52, 211, 153, 0.4)) drop-shadow(3px 8px 14px rgba(0, 0, 0, 0.7));
-}
-
-.stage-pin-card[data-tone="close"][data-active="true"] {
-  filter: drop-shadow(0 0 18px rgba(251, 113, 133, 0.45)) drop-shadow(3px 8px 14px rgba(0, 0, 0, 0.7));
-}
-
-.stage-pin-card[data-active="true"] .ripped-paper {
-  background: linear-gradient(165deg, #fffdf7 0%, #f7f1e1 65%, #ebe1c9 100%);
 }

@@ -1,7 +1,9 @@
 /**
- * Hand-controlled Air Cursor for navigating the entire Gesture Arcade website.
+ * Hand-controlled Air Cursor for navigating the entire R-Cade Vision website.
  *
- * - Steers a smooth floating cursor using the user's index fingertip (landmark 8).
+ * - Steers a floating retro pixel cursor using the user's index fingertip (landmark 8).
+ * - Displays the FigCraft cursor image normally and swaps to the FigCraft pointer image
+ *   when hovering over any clickable control (no purple circle or color changes).
  * - Maps a comfortable inner camera zone (8%..92%) to 0..100% of the viewport so
  *   edge buttons and header controls are easy to reach.
  * - Supports both Pinch-to-Click (thumb + index) and Dwell-to-Click (hover 850ms)
@@ -15,7 +17,6 @@ const DWELL_CLICK_MS = 850;
 const CLICK_COOLDOWN_MS = 650;
 const PINCH_ENTER_RATIO = 0.42;
 const PINCH_EXIT_RATIO = 0.54;
-const RING_CIRCUMFERENCE = 2 * Math.PI * 20; // r = 20
 
 function remapMargin(v, margin) {
   const scaled = (v - margin) / (1 - margin * 2);
@@ -25,7 +26,6 @@ function remapMargin(v, margin) {
 export class AirCursorController {
   constructor(cursorEl, { onSelect } = {}) {
     this.el = cursorEl;
-    this.ringFillEl = cursorEl ? cursorEl.querySelector(".air-cursor-progress") : null;
     this.onSelect = onSelect || (() => {});
 
     this.enabled = true;
@@ -51,10 +51,9 @@ export class AirCursorController {
     this.visible = false;
     this.hasPosition = false;
     this._clearHover();
-    this._setRingProgress(0);
     if (this.el) {
       this.el.dataset.visible = "false";
-      this.el.dataset.pinching = "false";
+      this.el.dataset.hovering = "false";
     }
   }
 
@@ -64,13 +63,6 @@ export class AirCursorController {
       this.hoveredEl = null;
     }
     this.dwellStartMs = 0;
-  }
-
-  _setRingProgress(progress) {
-    if (!this.ringFillEl) return;
-    const clamped = Math.max(0, Math.min(1, progress));
-    this.ringFillEl.style.strokeDasharray = `${RING_CIRCUMFERENCE}`;
-    this.ringFillEl.style.strokeDashoffset = `${RING_CIRCUMFERENCE * (1 - clamped)}`;
   }
 
   _findClickableAt(clientX, clientY) {
@@ -90,15 +82,6 @@ export class AirCursorController {
   _triggerClick(target, nowMs, method) {
     this.lastClickMs = nowMs;
     this.dwellStartMs = 0;
-    this._setRingProgress(0);
-
-    if (this.el) {
-      this.el.dataset.flash = "true";
-      window.setTimeout(() => {
-        if (this.el) this.el.dataset.flash = "false";
-      }, 180);
-    }
-
     target.click();
     this.onSelect({ target, method });
   }
@@ -135,13 +118,6 @@ export class AirCursorController {
     }
     const pinchRising = this.pinchLatched && !wasPinched;
 
-    if (this.el) {
-      this.el.style.transform = `translate3d(${clientX}px, ${clientY}px, 0)`;
-      this.el.dataset.visible = "true";
-      this.el.dataset.pinching = this.pinchLatched ? "true" : "false";
-    }
-    this.visible = true;
-
     const target = this._findClickableAt(clientX, clientY);
     if (target !== this.hoveredEl) {
       this._clearHover();
@@ -152,8 +128,15 @@ export class AirCursorController {
       }
     }
 
+    const isHovering = Boolean(this.hoveredEl);
+    if (this.el) {
+      this.el.style.transform = `translate3d(${clientX}px, ${clientY}px, 0)`;
+      this.el.dataset.visible = "true";
+      this.el.dataset.hovering = isHovering ? "true" : "false";
+    }
+    this.visible = true;
+
     if (!this.hoveredEl) {
-      this._setRingProgress(0);
       return { hovering: false, pinching: this.pinchLatched, dwellProgress: 0 };
     }
 
@@ -169,7 +152,6 @@ export class AirCursorController {
 
     const dwellElapsed = this.dwellStartMs ? nowMs - this.dwellStartMs : 0;
     const dwellProgress = cooledDown ? Math.min(1, dwellElapsed / DWELL_CLICK_MS) : 0;
-    this._setRingProgress(dwellProgress);
 
     if (cooledDown && dwellElapsed >= DWELL_CLICK_MS) {
       this._triggerClick(this.hoveredEl, nowMs, "dwell");

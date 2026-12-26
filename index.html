@@ -3,65 +3,60 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gesture Arcade — Retro CRT Hand-Controlled Hub</title>
+  <title>R-Cade Vision — Retro CRT Hand-Controlled Hub</title>
   <link rel="icon" type="image/png" href="./graphics/logo.png">
-  <link rel="stylesheet" href="./styles.css?v=5">
-  <script type="module" src="./app.js?v=5" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=13">
+  <script type="module" src="./app.js?v=13" defer></script>
 </head>
 <body data-view="library">
-  <!-- Floating Hand-Controlled Air Cursor -->
-  <div id="air-cursor" class="air-cursor" data-visible="false" data-pinching="false" data-flash="false" aria-hidden="true">
-    <svg viewBox="0 0 48 48" width="48" height="48">
-      <circle class="air-cursor-track" cx="24" cy="24" r="20" fill="rgba(56, 189, 248, 0.14)" stroke="rgba(56, 189, 248, 0.45)" stroke-width="2.5"></circle>
-      <circle class="air-cursor-progress" cx="24" cy="24" r="20" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" transform="rotate(-90 24 24)"></circle>
-      <circle class="air-cursor-dot" cx="24" cy="24" r="4.5" fill="#ffffff"></circle>
-    </svg>
+  <!-- Floating Hand-Controlled Air Cursor (Retro Pixel Cursor / Pointer) -->
+  <div id="air-cursor" class="air-cursor" data-visible="false" data-hovering="false" aria-hidden="true">
+    <img class="air-cursor-img air-cursor-default" src="./assets/ui/cursor.png" alt="" width="36" height="36">
+    <img class="air-cursor-img air-cursor-pointer" src="./assets/ui/pointer.png" alt="" width="36" height="36">
   </div>
 
   <!-- Retro 2000s Dark Wood & CRT Console Shell -->
   <div class="console-shell">
-    <!-- TOP TITLE BAR (Dark-Grey Wood Grain) -->
-    <header class="top-bar">
-      <div class="top-bar-left">
-        <button type="button" id="back-library-btn" class="hw-btn back-btn" data-hand-clickable hidden>
-          &larr; Back to Library
-        </button>
+    <!-- TOP TITLE BAR (Dark-Grey Wood Grain + Neon Red Rounded Frame) -->
+    <header class="top-bar-shell">
+      <div class="top-bar">
+        <div class="top-bar-left">
+          <button type="button" id="back-library-btn" class="hw-btn back-btn" data-hand-clickable hidden>
+            &larr; Back to Library
+          </button>
 
-        <div id="brand-mark" class="brand-mark" aria-hidden="true">
-          <img src="./graphics/logo.png" alt="" width="24" height="24">
+          <div class="brand-copy">
+            <h1 id="header-title">R-Cade Vision</h1>
+            <p id="header-subtitle">Webcam Hand-Controlled Game Hub &middot; MediaPipe + Lucas-Kanade</p>
+          </div>
         </div>
 
-        <div class="brand-copy">
-          <h1 id="header-title">GESTURE ARCADE</h1>
-          <p id="header-subtitle">Webcam Hand-Controlled Game Hub &middot; MediaPipe + Lucas-Kanade</p>
-        </div>
-      </div>
-
-      <div class="top-bar-right">
-        <!-- 3D Amp Pilot Lamp + Regular Text (Library View) -->
-        <button type="button" id="air-cursor-toggle-btn" class="amp-lamp-control" data-active="true" data-hand-clickable title="Toggle hand-controlled Air Cursor">
-          <span class="amp-lamp-bezel" aria-hidden="true">
-            <span class="amp-lamp-collar">
-              <span class="amp-lamp-jewel">
-                <span class="amp-lamp-glint"></span>
+        <div class="top-bar-right">
+          <!-- 3D Amp Pilot Lamp + Regular Text (Library View) -->
+          <button type="button" id="air-cursor-toggle-btn" class="amp-lamp-control" data-active="true" data-hand-clickable title="Toggle hand-controlled Air Cursor">
+            <span class="amp-lamp-bezel" aria-hidden="true">
+              <span class="amp-lamp-collar">
+                <span class="amp-lamp-jewel">
+                  <span class="amp-lamp-glint"></span>
+                </span>
               </span>
             </span>
-          </span>
-          <span id="air-cursor-label" class="amp-lamp-text">AIR CURSOR: ON</span>
-        </button>
+            <span id="air-cursor-label" class="amp-lamp-text">AIR CURSOR: ON</span>
+          </button>
 
-        <!-- Reset High Score (Game View) -->
-        <button type="button" id="reset-score-btn" class="hw-btn" data-hand-clickable hidden>
-          Reset High Score
-        </button>
+          <!-- Reset High Score (Game View) -->
+          <button type="button" id="reset-score-btn" class="hw-btn" data-hand-clickable hidden>
+            Reset High Score
+          </button>
 
-        <!-- 3D Illuminated Red Lamp Button with Etched Text -->
-        <button type="button" id="camera-toggle-btn" class="red-lamp-btn" data-lit="false" title="Enable / Stop webcam hand tracking">
-          <span class="red-lamp-cap">
-            <span class="red-lamp-rim" aria-hidden="true"></span>
-            <span id="camera-btn-label" class="red-lamp-etched">ENABLE CAMERA</span>
-          </span>
-        </button>
+          <!-- 3D Illuminated Red Lamp Button with Etched Text -->
+          <button type="button" id="camera-toggle-btn" class="red-lamp-btn" data-lit="false" title="Enable / Stop webcam hand tracking">
+            <span class="red-lamp-cap">
+              <span class="red-lamp-rim" aria-hidden="true"></span>
+              <span id="camera-btn-label" class="red-lamp-etched">ENABLE CAMERA</span>
+            </span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -189,10 +184,11 @@
     <!-- ANGLED HORIZONTAL WOOD SHELF LEDGE (Above Ripped Papers) -->
     <div class="wood-molding wood-molding-mid" aria-hidden="true"></div>
 
-    <!-- LOWER BLACK/DARK-GREY WOOD BOARD (Compact — Never Over-Extended!) -->
+    <!-- LOWER ARCADE BOARD (Halftone Carpet Pattern + Neon Red Frame Over Dark Wood) -->
     <section class="lower-wood-board" aria-label="Notes and Gesture Guides">
-      <!-- SCREEN 01 BOARD: 2 Taped Ripped White Papers (Left) + 3 Pinned Ripped White Papers (Right) -->
-      <div id="library-board" class="library-board-layout">
+      <div class="lower-arcade-frame">
+        <!-- SCREEN 01 BOARD: 2 Taped Ripped White Papers (Left) + 3 Pinned Ripped White Papers (Right) -->
+        <div id="library-board" class="library-board-layout">
         <div class="taped-papers-col">
           <!-- Taped Ripped White Paper #1: Hand Navigation Banner -->
           <article class="taped-paper-wrap tilt-neg-sm">
@@ -291,6 +287,7 @@
         </div>
 
         <div id="stage-controls-grid" class="stage-pinned-row" aria-label="Active game gesture controls"></div>
+      </div>
       </div>
     </section>
   </div>

@@ -137,7 +137,8 @@ audioManager.subscribe(syncVolumeUi);
 
 function setVolumeFromClientY(clientY) {
   const rect = faderControlEl.getBoundingClientRect();
-  const knobH = faderKnobEl.offsetHeight || 38;
+  const knobRect = faderKnobEl.getBoundingClientRect();
+  const knobH = knobRect.height || faderKnobEl.offsetHeight || 38;
   const usableTop = rect.top + knobH / 2;
   const usableHeight = Math.max(1, rect.height - knobH);
   const ratio = 1 - (clientY - usableTop) / usableHeight;
@@ -397,7 +398,7 @@ async function openGame(gameId) {
 
   libraryViewEl.hidden = true;
   libraryBoardEl.hidden = true;
-  brandMarkEl.hidden = true;
+  if (brandMarkEl) brandMarkEl.hidden = true;
   airCursorToggleBtn.hidden = true;
 
   stageViewEl.hidden = false;
@@ -458,12 +459,12 @@ function openLibrary() {
   backLibraryBtn.hidden = true;
   resetScoreBtn.hidden = true;
 
-  brandMarkEl.hidden = false;
+  if (brandMarkEl) brandMarkEl.hidden = false;
   airCursorToggleBtn.hidden = false;
   libraryViewEl.hidden = false;
   libraryBoardEl.hidden = false;
 
-  headerTitleEl.textContent = "GESTURE ARCADE";
+  headerTitleEl.textContent = "R-Cade Vision";
   headerSubtitleEl.textContent =
     "Webcam Hand-Controlled Game Hub \u00b7 MediaPipe + Lucas-Kanade";
 
@@ -502,7 +503,7 @@ function cameraLoop() {
           hudLabel: cursorState.hovering
             ? `AIR CURSOR · DWELL ${Math.round(cursorState.dwellProgress * 100)}%`
             : "AIR CURSOR · INDEX TIP",
-          hudColor: "#38bdf8",
+          hudColor: "#7e38f8",
         };
       }
       return { hudLabel: `Hand tracked (${handFrame.summary})`, hudColor: "#cbd5e1" };
