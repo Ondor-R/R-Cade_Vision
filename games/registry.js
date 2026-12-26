@@ -1,13 +1,15 @@
 /**
  * Central Game Library Registry.
- * Currently only Silly Knight is stocked on the retro shelf.
- * Future games (e.g., Pong, Space Shooter) can be plugged in here anytime.
+ * Add new modular games here so they appear on the retro dark-wood shelf
+ * with automatic persistent camera, 3D volume fader, Air Cursor, and W-shaped back navigation.
  */
 
 import { sillyKnightGameModule } from "./silly-knight/game.js";
+import { spaceShooterGameModule } from "./space-shooter/game.js";
 
 export const GAME_REGISTRY = [
   sillyKnightGameModule,
+  spaceShooterGameModule,
 ];
 
 export function getGameById(id) {

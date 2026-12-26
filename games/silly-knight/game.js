@@ -5,7 +5,7 @@
  * for the Gesture Arcade Hub.
  */
 
-import { SillyKnightGame } from "../../game.js";
+import { GAME_HEIGHT, GAME_WIDTH, SillyKnightGame } from "../../game.js";
 
 const START_HOLD_MS = 220;
 const CLOSE_HOLD_MS = 650;
@@ -54,7 +54,7 @@ export const sillyKnightGameModule = {
     bgImage: "./graphics/loop_bg.png",
     logoImage: "./graphics/logo.png",
     title: "Silly Knight",
-    fontFamily: '"MayhartWindah", serif',
+    fontFamily: "'MayhartWindah', serif",
   },
   keyboardHint: "SPACE Start / Jump · ESC Back to Title / Library",
   hasAutoHopOption: true,
@@ -151,6 +151,9 @@ export const sillyKnightGameModule = {
 
       mount() {
         mounted = true;
+        canvas.width = GAME_WIDTH;
+        canvas.height = GAME_HEIGHT;
+        game.ctx.imageSmoothingEnabled = false;
         resetHolds();
         if (unsubAudio) unsubAudio();
         unsubAudio = audioManager.subscribe(applyAudioState);

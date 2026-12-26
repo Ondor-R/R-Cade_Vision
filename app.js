@@ -252,15 +252,23 @@ function renderShelfRack() {
     btn.setAttribute("data-hand-clickable", "true");
     btn.setAttribute("aria-label", `Launch ${mod.title}`);
 
-    const spineHtml = mod.spineArt
-      ? `
+    let spineHtml = `<div class="case-spine"></div>`;
+    if (mod.spineArt && mod.spineArt.coverImage) {
+      spineHtml = `
+        <div class="case-spine" data-custom-art="cover" style="background:${mod.spineArt.bgColor || "#141414"}">
+          <img class="spine-cover-img" src="${mod.spineArt.coverImage}" alt="" aria-hidden="true">
+        </div>
+      `;
+    } else if (mod.spineArt) {
+      const safeFont = String(mod.spineArt.fontFamily || "inherit").replace(/"/g, "'");
+      spineHtml = `
         <div class="case-spine" data-custom-art="true" style="background:${mod.spineArt.bgColor}">
           <img class="spine-bg-rotated" src="${mod.spineArt.bgImage}" alt="" aria-hidden="true">
           <img class="spine-logo" src="${mod.spineArt.logoImage}" alt="" aria-hidden="true">
-          <span class="spine-title" style="font-family:${mod.spineArt.fontFamily}">${mod.spineArt.title}</span>
+          <span class="spine-title" style="font-family:${safeFont}">${mod.spineArt.title}</span>
         </div>
-      `
-      : `<div class="case-spine"></div>`;
+      `;
+    }
 
     btn.innerHTML = `
       <span class="case-top-lid" aria-hidden="true"></span>

@@ -169,9 +169,17 @@ export class SillyKnightGame {
       spookFrames: [spook0, spook1],
     };
 
-    if (document.fonts && document.fonts.ready) {
+    if (document.fonts) {
       try {
-        await document.fonts.ready;
+        if (document.fonts.load) {
+          await Promise.allSettled([
+            document.fonts.load('50px "MayhartWindah"'),
+            document.fonts.load('40px "m5x7"'),
+          ]);
+        }
+        if (document.fonts.ready) {
+          await document.fonts.ready;
+        }
       } catch {
         // Proceed with fallback fonts if font loading fails.
       }

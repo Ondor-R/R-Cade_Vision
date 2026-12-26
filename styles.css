@@ -10,6 +10,18 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Supercharge";
+  src: url("./fonts/Supercharge.otf") format("opentype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "OxaniumBold";
+  src: url("./fonts/Oxanium-Bold.ttf") format("truetype");
+  font-display: swap;
+}
+
 :root {
   --bg-outer: #050608;
   --text: #f1f5f9;
@@ -760,6 +772,22 @@ body {
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
   pointer-events: none;
   user-select: none;
+}
+
+/* Full-bleed Custom Spine Cover Art (e.g. Space Shoota from FigCraft) */
+.case-spine[data-custom-art="cover"] {
+  background: #141414;
+}
+
+.spine-cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  pointer-events: none;
 }
 
 /* Clear Glossy DVD Sleeve Sheen & Seams (Sits ON TOP of Spine Art!) */

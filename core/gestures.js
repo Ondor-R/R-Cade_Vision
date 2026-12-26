@@ -134,6 +134,44 @@ export function detectPinch(landmarks, aspectRatio = 1.0, threshold = 0.42) {
 }
 
 /**
+ * Measure index-finger bend / self-click state from landmarks 0 (wrist),
+ * 5 (MCP), 6 (PIP), and 8 (TIP).
+ *  - cosBend: +1 = straight, 0 = 90deg bend, -1 = folded flat
+ *  - mcpRatio: dist(mcp, tip) / dist(mcp, pip) (~1.75 straight, <1.40 bent)
+ *  - wristRatio: dist(wrist, tip) / dist(wrist, pip) (~1.28 straight, <1.12 bent)
+ */
+export function detectIndexBend(landmarks, aspectRatio = 1.0) {
+  if (!landmarks || landmarks.length < 21) {
+    return { bent: false, cosBend: 1, mcpRatio: 1.8, wristRatio: 1.3 };
+  }
+  const wrist = landmarks[0];
+  const mcp = landmarks[5];
+  const pip = landmarks[6];
+  const tip = landmarks[8];
+
+  const v1x = (pip.x - mcp.x) * aspectRatio;
+  const v1y = pip.y - mcp.y;
+  const v2x = (tip.x - pip.x) * aspectRatio;
+  const v2y = tip.y - pip.y;
+  const len1 = Math.hypot(v1x, v1y);
+  const len2 = Math.hypot(v2x, v2y);
+
+  const cosBend =
+    len1 > 1e-5 && len2 > 1e-5
+      ? Math.max(-1, Math.min(1, (v1x * v2x + v1y * v2y) / (len1 * len2)))
+      : 1;
+
+  const mcpToPip = Math.max(dist2d(mcp, pip, aspectRatio), 1e-5);
+  const mcpRatio = dist2d(mcp, tip, aspectRatio) / mcpToPip;
+
+  const wristToPip = Math.max(dist2d(wrist, pip, aspectRatio), 1e-5);
+  const wristRatio = dist2d(wrist, tip, aspectRatio) / wristToPip;
+
+  const bent = cosBend < 0.64 || mcpRatio < 1.40 || wristRatio < 1.12;
+  return { bent, cosBend, mcpRatio, wristRatio };
+}
+
+/**
  * Extract normalized [0..1] pointer (index tip) and palm center coordinates
  * for Air Cursor navigation and continuous-control games (Pong, Space Shooter).
  */
