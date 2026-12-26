@@ -17,6 +17,10 @@ const OBSTACLE_SPEED = 5;
 const OBSTACLE_SPAWN_MS = 1500;
 const FIXED_STEP_MS = 1000 / 60;
 const HIGH_SCORE_STORAGE_KEY = "silly_knight_high_score";
+const VOLUME_STORAGE_KEY = "silly_knight_volume";
+const BG_BASE_VOLUME = 0.2;
+const JUMP_BASE_VOLUME = 0.65;
+const DEATH_BASE_VOLUME = 0.7;
 
 function randInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -54,6 +58,7 @@ export class SillyKnightGame {
 
     this.gameActive = false;
     this.score = 0;
+    this.bonusScore = 0;
     this.highScore = this._loadHighScore();
     this.elapsedMs = 0;
     this.spawnAccumMs = 0;
@@ -74,6 +79,7 @@ export class SillyKnightGame {
     };
 
     this.obstacles = [];
+    this.bonusPopups = [];
 
     // Input & buffering
     this.spaceHeld = false;
@@ -84,15 +90,14 @@ export class SillyKnightGame {
     this.holdBanner = null; // { label, progress, color }
 
     // Audio
-    this.muted = false;
+    this.volume = this._loadVolume();
+    this.muted = this.volume === 0;
     this.audioUnlocked = false;
     this.bgMusic = new Audio("./audio/bg.mp3");
     this.bgMusic.loop = true;
-    this.bgMusic.volume = 0.2;
     this.jumpSound = new Audio("./audio/jump.mp3");
-    this.jumpSound.volume = 0.65;
     this.deathSound = new Audio("./audio/death.mp3");
-    this.deathSound.volume = 0.7;
+    this._applyAudioVolume();
 
     // Loop bookkeeping
     this._rafId = 0;
@@ -187,12 +192,50 @@ export class SillyKnightGame {
     }
   }
 
+  _loadVolume() {
+    try {
+      const raw = localStorage.getItem(VOLUME_STORAGE_KEY);
+      if (raw === null) return 1;
+      const parsed = Number.parseFloat(raw);
+      return Number.isFinite(parsed) ? Math.max(0, Math.min(1, parsed)) : 1;
+    } catch {
+      return 1;
+    }
+  }
+
+  _saveVolume(level) {
+    try {
+      localStorage.setItem(VOLUME_STORAGE_KEY, String(level));
+    } catch {
+      // Ignore storage errors in restricted contexts.
+    }
+  }
+
+  _applyAudioVolume() {
+    const effective = this.muted ? 0 : this.volume;
+    this.bgMusic.volume = Math.min(1, BG_BASE_VOLUME * effective);
+    this.jumpSound.volume = Math.min(1, JUMP_BASE_VOLUME * effective);
+    this.deathSound.volume = Math.min(1, DEATH_BASE_VOLUME * effective);
+    this.bgMusic.muted = this.muted || effective === 0;
+    this.jumpSound.muted = this.muted || effective === 0;
+    this.deathSound.muted = this.muted || effective === 0;
+  }
+
+  setVolume(level) {
+    const clamped = Math.max(0, Math.min(1, Number(level)));
+    this.volume = Number.isFinite(clamped) ? clamped : 1;
+    this.muted = this.volume === 0;
+    this._applyAudioVolume();
+    this._saveVolume(this.volume);
+    if (!this.muted && this.audioUnlocked && this.bgMusic.paused) {
+      this.bgMusic.play().catch(() => {});
+    }
+  }
+
   setMuted(muted) {
     this.muted = Boolean(muted);
-    this.bgMusic.muted = this.muted;
-    this.jumpSound.muted = this.muted;
-    this.deathSound.muted = this.muted;
-    if (!this.muted && this.audioUnlocked && this.bgMusic.paused) {
+    this._applyAudioVolume();
+    if (!this.muted && this.volume > 0 && this.audioUnlocked && this.bgMusic.paused) {
       this.bgMusic.play().catch(() => {});
     }
   }
@@ -255,9 +298,11 @@ export class SillyKnightGame {
     this.unlockAudio();
     this.gameActive = true;
     this.score = 0;
+    this.bonusScore = 0;
     this.elapsedMs = 0;
     this.spawnAccumMs = 0;
     this.obstacles = [];
+    this.bonusPopups = [];
     this.bgX = 0;
     this.groundX = 0;
     this.fgX = 0;
@@ -278,7 +323,9 @@ export class SillyKnightGame {
     }
     this.gameActive = false;
     this.score = 0;
+    this.bonusScore = 0;
     this.obstacles = [];
+    this.bonusPopups = [];
     this.player.y = GROUND_Y - PLAYER_HEIGHT;
     this.player.gravity = 0;
     this.jumpBufferUntil = 0;
@@ -322,6 +369,8 @@ export class SillyKnightGame {
         w,
         h,
         animIndex: 0,
+        clearedAbove: false,
+        scoredBonus: false,
       });
     }
   }
@@ -332,11 +381,6 @@ export class SillyKnightGame {
     }
 
     this.elapsedMs += FIXED_STEP_MS;
-    const nextScore = Math.floor(this.elapsedMs / 1000);
-    if (nextScore !== this.score) {
-      this.score = nextScore;
-      this._emitState();
-    }
 
     this.spawnAccumMs += FIXED_STEP_MS;
     if (this.spawnAccumMs >= OBSTACLE_SPAWN_MS) {
@@ -394,6 +438,7 @@ export class SillyKnightGame {
     for (const obs of this.obstacles) {
       if (rectsOverlap(this.player, obs)) {
         this.obstacles = [];
+        this.bonusPopups = [];
         this._playSfx(this.deathSound);
         this.gameActive = false;
         this.lastEndedAt = nowMs;
@@ -405,7 +450,45 @@ export class SillyKnightGame {
         this.player.gravity = 0;
         this.holdBanner = null;
         this._emitState();
-        break;
+        return;
+      }
+    }
+
+    // Bonus point (+1 extra -> 2 pts in that second) when jumping over a flying enemy (spook)
+    for (const obs of this.obstacles) {
+      if (obs.type !== "spook" || obs.scoredBonus) continue;
+      const horizOverlap =
+        this.player.x < obs.x + obs.w && this.player.x + this.player.w > obs.x;
+      if (horizOverlap && this.player.y + this.player.h <= obs.y) {
+        obs.clearedAbove = true;
+      }
+      if (obs.clearedAbove && obs.x + obs.w < this.player.x) {
+        obs.scoredBonus = true;
+        this.bonusScore += 1;
+        this.bonusPopups.push({
+          x: this.player.x + this.player.w / 2,
+          y: Math.max(48, this.player.y - 10),
+          life: 48,
+          maxLife: 48,
+          text: "+1 BONUS!",
+        });
+      }
+    }
+
+    // Update score (1 pt/sec + bonus points for jumping over flying enemies)
+    const nextScore = Math.floor(this.elapsedMs / 1000) + this.bonusScore;
+    if (nextScore !== this.score) {
+      this.score = nextScore;
+      this._emitState();
+    }
+
+    // Update floating bonus popups
+    for (let i = this.bonusPopups.length - 1; i >= 0; i -= 1) {
+      const popup = this.bonusPopups[i];
+      popup.y -= 0.7;
+      popup.life -= 1;
+      if (popup.life <= 0) {
+        this.bonusPopups.splice(i, 1);
       }
     }
   }
@@ -472,6 +555,22 @@ export class SillyKnightGame {
       ctx.drawImage(this.assets.loopFg, this.fgX, 0);
       ctx.drawImage(this.assets.loopFg, this.fgX + GAME_WIDTH, 0);
       ctx.drawImage(this.assets.vignette, 0, 0);
+
+      // Floating bonus score popups
+      if (this.bonusPopups.length > 0) {
+        ctx.save();
+        ctx.font = '22px "m5x7", monospace';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (const popup of this.bonusPopups) {
+          ctx.globalAlpha = Math.max(0, popup.life / popup.maxLife);
+          ctx.fillStyle = "#000000";
+          ctx.fillText(popup.text, Math.round(popup.x) + 1, Math.round(popup.y) + 1);
+          ctx.fillStyle = "#fde047";
+          ctx.fillText(popup.text, Math.round(popup.x), Math.round(popup.y));
+        }
+        ctx.restore();
+      }
 
       this._drawHoldPill(ctx);
       return;

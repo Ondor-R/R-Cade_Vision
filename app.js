@@ -15,7 +15,9 @@ const JUMP_RELEASE_FRAMES = 3;
 
 const gameCanvasEl = document.getElementById("game-canvas");
 const cameraBtn = document.getElementById("camera-toggle-btn");
-const muteBtn = document.getElementById("mute-toggle-btn");
+const volumeBtn = document.getElementById("volume-btn");
+const volumeSlider = document.getElementById("volume-slider");
+const volumeValueEl = document.getElementById("volume-value");
 const resetScoreBtn = document.getElementById("reset-score-btn");
 const autoHopCheckbox = document.getElementById("auto-hop-checkbox");
 
@@ -393,14 +395,53 @@ cameraBtn.addEventListener("click", () => {
   }
 });
 
-muteBtn.addEventListener("click", () => {
+let lastNonZeroVolume = game.volume > 0 ? game.volume : 0.8;
+
+function syncVolumeUi() {
+  const effective = game.muted ? 0 : game.volume;
+  const pct = Math.round(effective * 100);
+  if (volumeSlider) volumeSlider.value = String(pct);
+  if (volumeValueEl) volumeValueEl.textContent = `${pct}%`;
+  if (volumeBtn) {
+    const level = pct === 0 ? "muted" : pct < 50 ? "low" : "high";
+    volumeBtn.dataset.level = level;
+    volumeBtn.setAttribute("aria-label", pct === 0 ? "Unmute audio" : "Mute audio");
+    volumeBtn.title = pct === 0 ? "Unmute audio" : `Mute audio (${pct}%)`;
+  }
+}
+
+syncVolumeUi();
+
+volumeBtn.addEventListener("click", () => {
+  volumeBtn.blur();
   game.unlockAudio();
-  const nextMuted = !game.muted;
-  game.setMuted(nextMuted);
-  muteBtn.textContent = nextMuted ? "Unmute Audio" : "Mute Audio";
+  if (game.muted || game.volume === 0) {
+    const restore = lastNonZeroVolume > 0 ? lastNonZeroVolume : 0.8;
+    game.setVolume(restore);
+    game.setMuted(false);
+  } else {
+    lastNonZeroVolume = game.volume;
+    game.setMuted(true);
+  }
+  syncVolumeUi();
+});
+
+volumeSlider.addEventListener("input", () => {
+  game.unlockAudio();
+  const level = Number(volumeSlider.value) / 100;
+  if (level > 0) {
+    lastNonZeroVolume = level;
+  }
+  game.setVolume(level);
+  syncVolumeUi();
+});
+
+volumeSlider.addEventListener("change", () => {
+  volumeSlider.blur();
 });
 
 resetScoreBtn.addEventListener("click", () => {
+  resetScoreBtn.blur();
   game.resetHighScore();
   showToast("High score reset to 0", "neutral");
 });
