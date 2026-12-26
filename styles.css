@@ -100,6 +100,7 @@ body {
   box-shadow: 0 0 60px rgba(0, 0, 0, 0.9);
   display: flex;
   flex-direction: column;
+  overflow-x: hidden;
 }
 
 /* ===========================
@@ -328,23 +329,50 @@ body {
 }
 
 /* ===========================
-   DARK WOOD TRIM STRIPS (Matches FigCraft Unified Dark Wood)
+   DARK WOOD TRIM STRIPS + BLURRED SEAM SHADOWS (Matches FigCraft)
    =========================== */
 .wood-molding {
   height: 22px;
   width: 100%;
   background: url("./assets/ui/wood-molding.jpg") center / cover no-repeat;
   position: relative;
-  z-index: 4;
+  z-index: 6;
+  overflow: visible;
 }
 
-.wood-molding-top {
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.78);
+.wood-molding-top::after {
+  content: "";
+  position: absolute;
+  left: -18px;
+  right: -18px;
+  top: 9px;
+  height: 16px;
+  background: rgba(0, 0, 0, 0.81);
+  filter: blur(10px);
+  pointer-events: none;
+  z-index: 7;
 }
 
 .wood-molding-mid {
-  border-bottom: 3px solid rgba(6, 7, 8, 0.9);
-  box-shadow: 0 8px 14px rgba(0, 0, 0, 0.85);
+  height: 25px;
+}
+
+.wood-molding-mid::before {
+  content: "";
+  position: absolute;
+  left: -18px;
+  right: -18px;
+  top: -5px;
+  height: 16px;
+  background: rgba(0, 0, 0, 0.81);
+  filter: blur(10px);
+  pointer-events: none;
+  z-index: 7;
+}
+
+body[data-view="game"] .wood-molding-mid::before {
+  top: -8px;
+  height: 26px;
 }
 
 /* ===========================
