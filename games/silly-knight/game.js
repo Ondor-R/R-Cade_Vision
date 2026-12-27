@@ -5,7 +5,7 @@
  * for the Gesture Arcade Hub.
  */
 
-import { GAME_HEIGHT, GAME_WIDTH, SillyKnightGame } from "../../game.js";
+import { GAME_HEIGHT, GAME_WIDTH, SillyKnightGame } from "./engine.js";
 
 const START_HOLD_MS = 220;
 const CLOSE_HOLD_MS = 650;
@@ -51,8 +51,8 @@ export const sillyKnightGameModule = {
   thumbPreviewText: "800×400 PIXEL RUNNER · +2 OVER SPOOKS",
   spineArt: {
     bgColor: "#1c293c",
-    bgImage: "./graphics/loop_bg.png",
-    logoImage: "./graphics/logo.png",
+    bgImage: "./assets/silly-knight/graphics/loop_bg.png",
+    logoImage: "./assets/silly-knight/graphics/logo.png",
     title: "Silly Knight",
     fontFamily: "'MayhartWindah', serif",
   },

@@ -4,9 +4,11 @@
 
 **R-Cade Vision** turns your webcam into a full-cabinet arcade controller. Point your index finger to steer a retro pixel **Air Cursor** across physical 3D game cases on the shelf, tilt a case out of the rack to launch it inside a glowing CRT television, and play every game completely hands-free — powered by **MediaPipe HandLandmarker** and **2-level Lucas-Kanade optical flow**.
 
+![R-Cade Vision Dual-Screen Showcase](assets/showcase/Portfolio-02-Dual-Screen-Flow.png)
+
 ---
 
-## ✨ What Makes It Cool
+## ✨ What In This
 
 - **🖥️ A Living 2000s CRT Arcade Console:** Built like a real dark-wood & dual-CRT bedroom setup — featuring physical 3D game cases that tilt downward on hover, a draggable 3D amp-sim volume fader, vintage `888` 7-segment Radio LCD readouts, an illuminated red `CAMERA LIVE · STOP` switch, etched TV legends, a retro pixel cursor/pointer, and handwritten ripped-paper control notes pinned to an arcade-carpet board.
 - **🖐️ Whole-Site Hands-Free Navigation:** The webcam stays live in the persistent CRT Camera Dock across the entire site with zero camera restarts. Steer the Air Cursor with your index finger, pinch or hover to launch games, and hold **W-shaped fingers** to jump back to the title screen or game shelf.
@@ -17,24 +19,10 @@
 
 ## 🎮 Now Playing on the Shelf
 
-### ⚔️ Silly Knight
-An endless 60Hz pixel-art runner — leap over ground spiders and score a **`+2` bonus** every time you clear a flying spook!
-
-| Action | Hand Gesture | Keyboard |
-| :--- | :--- | :--- |
-| **Start Run** | **Two Fingers Up** (index + middle) | `Spacebar` |
-| **Jump** (`+2` over spooks!) | **One Finger Up** (index only; optional auto-hop) | `Spacebar` |
-| **Back to Title / Shelf** | Hold **W-Shaped Fingers** (`~0.65s`) | `Esc` |
-
-### 🚀 Space Shoota
-A 60Hz `1200×720` arcade meteor shooter — bank your starfighter through rotating pixel-masked meteors and trigger 71-frame explosions!
-
-| Action | Hand Gesture | Keyboard |
-| :--- | :--- | :--- |
-| **Start Run** | **Two Fingers Up** (index + middle) | `Spacebar` |
-| **Fly Starfighter** | **Index Finger Only** (2D flight, knuckle-stabilized while clicking) | `WASD` / `Arrow Keys` |
-| **Fire Laser** | **Bend / Self-Click Index Finger** (tap or hold, `400ms` cooldown) | `Spacebar` |
-| **Back to Title / Shelf** | Hold **W-Shaped Fingers** (`~0.65s`) | `Esc` |
+| Game | Type |
+| :--- | :--- |
+| **Silly Knight** | Endless Pixel Runner |
+| **Space Shoota** | Arcade Meteor Shooter |
 
 ---
 

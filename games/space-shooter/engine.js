@@ -120,10 +120,10 @@ export class SpaceShootaEngine {
     this.audioUnlocked = false;
     this.volume = 1.0;
     this.muted = false;
-    this.bgMusic = new Audio("./assets/space-shooter/audios/game_music.mp3");
+    this.bgMusic = new Audio("./assets/space-shooter/audio/game_music.mp3");
     this.bgMusic.loop = true;
-    this.laserSrc = "./assets/space-shooter/audios/laser.mp3";
-    this.explosionSrc = "./assets/space-shooter/audios/explosion.mp3";
+    this.laserSrc = "./assets/space-shooter/audio/laser.mp3";
+    this.explosionSrc = "./assets/space-shooter/audio/explosion.mp3";
     this._laserPool = Array.from({ length: 6 }, () => new Audio(this.laserSrc));
     this._explosionPool = Array.from({ length: 6 }, () => new Audio(this.explosionSrc));
     this._laserPoolIdx = 0;

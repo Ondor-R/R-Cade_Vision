@@ -93,10 +93,10 @@ export class SillyKnightGame {
     this.volume = this._loadVolume();
     this.muted = this.volume === 0;
     this.audioUnlocked = false;
-    this.bgMusic = new Audio("./audio/bg.mp3");
+    this.bgMusic = new Audio("./assets/silly-knight/audio/bg.mp3");
     this.bgMusic.loop = true;
-    this.jumpSound = new Audio("./audio/jump.mp3");
-    this.deathSound = new Audio("./audio/death.mp3");
+    this.jumpSound = new Audio("./assets/silly-knight/audio/jump.mp3");
+    this.deathSound = new Audio("./assets/silly-knight/audio/death.mp3");
     this._applyAudioVolume();
 
     // Loop bookkeeping
@@ -141,19 +141,19 @@ export class SillyKnightGame {
       spook0,
       spook1,
     ] = await Promise.all([
-      loadImage("./graphics/static_bg.png"),
-      loadImage("./graphics/loop_bg.png"),
-      loadImage("./graphics/loop_fg.png"),
-      loadImage("./graphics/loop_ground.png"),
-      loadImage("./graphics/vignette.png"),
-      loadImage("./graphics/player/Kakkara.png"),
-      loadImage("./graphics/player/player_walk_1.png"),
-      loadImage("./graphics/player/player_walk_2.png"),
-      loadImage("./graphics/player/player_jump.png"),
-      loadImage("./graphics/mobs/spider_0.png"),
-      loadImage("./graphics/mobs/spider_1.png"),
-      loadImage("./graphics/mobs/spook_0.png"),
-      loadImage("./graphics/mobs/spook_1.png"),
+      loadImage("./assets/silly-knight/graphics/static_bg.png"),
+      loadImage("./assets/silly-knight/graphics/loop_bg.png"),
+      loadImage("./assets/silly-knight/graphics/loop_fg.png"),
+      loadImage("./assets/silly-knight/graphics/loop_ground.png"),
+      loadImage("./assets/silly-knight/graphics/vignette.png"),
+      loadImage("./assets/silly-knight/graphics/player/Kakkara.png"),
+      loadImage("./assets/silly-knight/graphics/player/player_walk_1.png"),
+      loadImage("./assets/silly-knight/graphics/player/player_walk_2.png"),
+      loadImage("./assets/silly-knight/graphics/player/player_jump.png"),
+      loadImage("./assets/silly-knight/graphics/mobs/spider_0.png"),
+      loadImage("./assets/silly-knight/graphics/mobs/spider_1.png"),
+      loadImage("./assets/silly-knight/graphics/mobs/spook_0.png"),
+      loadImage("./assets/silly-knight/graphics/mobs/spook_1.png"),
     ]);
 
     this.assets = {
